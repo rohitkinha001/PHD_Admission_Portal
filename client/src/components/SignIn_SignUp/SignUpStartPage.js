@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
-import SignIn from "./SignIn";
+import SignUp from "./SignUp";
 import Otp from "./Otp";
 import { setUserSession } from "./Sessions";
 import { useNavigate, Link } from "react-router-dom";
@@ -11,6 +11,8 @@ function SignUpStartPage() {
   const [otpSent, setotpSent] = useState(false);
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
+  const [pass, setpass] = useState("");
+  const [cnfpass, setcnfpass] = useState("");
   const [msg_otp, setMsgOtp] = useState(
     "OTP has been sent to your mail account. Please check your spam folder also."
   );
@@ -24,15 +26,14 @@ function SignUpStartPage() {
 
   const emailSubmit = () => {
     setIsLoadingEmail(true);
-    axios.post("/auth/signup/otp", { email: email }).then((response) => {
+    axios.post("/auth/signup/otp", { email: email}).then((response) => {
       if (response.data === 0) {
         setMsgSignin("Please enter your email.");
         setColorEmail(1);
         setIsLoadingEmail(false);
       } else if (response.data === 1) {
         setMsgSignin(
-          "An account is already associated with this email-id. Sign-in or sign-up with different email-id."
-        );
+          "An account is already associated with this email-id. Log-in or Sign-up with different email-id.");
         setColorEmail(1);
         setIsLoadingEmail(false);
       } else {
@@ -45,9 +46,17 @@ function SignUpStartPage() {
   const updateEmail = (e) => {
     setEmail(e.target.value);
   };
+  
 
   const updateOTP = (e) => {
     setOtp(e.target.value);
+  };
+  const updatePassword = (e) => {
+    setpass(e.target.value);
+  };
+  
+  const updateConfirmPassword = (e) => {
+    setcnfpass(e.target.value);
   };
 
   const resendOTP = () => {
@@ -62,6 +71,8 @@ function SignUpStartPage() {
       .post("/auth/signup/verify", {
         email: email,
         otp: otp,
+        password: pass,
+        confirm_password: cnfpass
       })
       .then((response) => {
         if (response.data.result === 1) {
@@ -75,7 +86,12 @@ function SignUpStartPage() {
           setMsgOtp("Please enter the OTP sent to your email.");
           setColorOTP(1);
           setIsLoadingOTP(false);
-        } else {
+        } else if(response.data.result===4) {
+          setMsgOtp("Passwords do not match.");
+          setColorOTP(1);
+          setIsLoadingOTP(false);
+        }
+        else {
           setMsgOtp("The OTP you entered is incorrect.");
           setColorOTP(1);
           setIsLoadingOTP(false);
@@ -106,18 +122,20 @@ function SignUpStartPage() {
             <div className="mt-5">
               <div>
                 {otpSent === false && (
-                  <SignIn
-                    onClick={emailSubmit}
-                    updateData={updateEmail}
-                    msg={msg_signin}
-                    colorChange={colorEmail}
-                    isLoading={isLoadingEmail}
+                  <SignUp
+                  onClick={emailSubmit}
+                  updateData={updateEmail}
+                  msg={msg_signin}
+                  colorChange={colorEmail}
+                  isLoading={isLoadingEmail}
                   />
                 )}
                 {otpSent === true && (
                   <Otp
                     onClick={handleSubmit}
-                    updateData={updateOTP}
+                    updateOTP={updateOTP}
+                    updatePass={updatePassword}
+                    updateCnfPass={updateConfirmPassword}
                     msg={msg_otp}
                     resendOTP={resendOTP}
                     colorChange={colorOTP}
@@ -136,7 +154,7 @@ function SignUpStartPage() {
                     to="/sign-in"
                     className=" text-blue-500 transition duration-500 ease-in-out  transform hover:-translate-x hover:scale-105"
                   >
-                    Sign-in
+                    Log-in
                   </Link>
                 </div>
               </div>
